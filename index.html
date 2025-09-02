@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IAI IndustrAI Sensor Calculator - Professional Edition</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+         {
+            .no-print { display: none !important; }
+            .print-break { page-break-before: always; }
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .sensor-group { border-left: 4px solid #3B82F6; }
+        .discount-input { width: 80px; }
+        .spec-card { transition: all 0.3s ease; }
+        .spec-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white p-6 rounded-lg shadow-lg mb-8">
+            <h1 class="text-3xl font-bold mb-2">
+                <i class="fas fa-microchip mr-3"></i>IAI IndustrAI Sensor Calculator
+            </h1>
+            <p class="text-blue-100">Professional Edition with Advanced Discounting & TCO Analysis</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="bg-white rounded-lg shadow-lg mb-8">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                    <button onclick="switchTab('calculator')" id="tab-calculator" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm active-tab">
+                        <i class="fas fa-calculator mr-2"></i>Pricing Calculator
+                    </button>
+                    <button onclick="switchTab('specifications')" id="tab-specifications" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                        <i class="fas fa-cog mr-2"></i>Specifications
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Calculator Tab -->
+            <div id="calculator-content" class="tab-content active p-6">
+                <!-- Overall Discounts -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                    <h3 class="text-lg font-semibold text-yellow-800 mb-3">
+                        <i class="fas fa-percent mr-2"></i>Overall Discounts
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Overall Hardware Discount (%)</label>
+                            <input type="number" id="overall-hardware-discount" class="w-full px-3 py-2 border border-gray-300 rounded-md" 
+                                   placeholder="0" min="0" max="100" value="0" onchange="calculateTotals()">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Overall Software Discount (%)</label>
+                            <input type="number" id="overall-software-discount" class="w-full px-3 py-2 border border-gray-300 rounded-md" 
+                                   placeholder="0" min="0" max="100" value="0" onchange="calculateTotals()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Volume Discount Reference -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                    <h3 class="text-lg font-semibold text-blue-800 mb-3">
+                        <i class="fas fa-chart-line mr-2"></i>Volume Discount Guidelines
+                    </h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 text-sm">
+                        <div class="text-center p-2 bg-white rounded border">
+                            <div class="font-semibold">50-99</div>
+                            <div class="text-blue-600">5%</div>
+                        </div>
+                        <div class="text-center p-2 bg-white rounded border">
+                            <div class="font-semibold">100-499</div>
+                            <div class="text-blue-600">10%</div>
+                        </div>
+                        <div class="text-center p-2 bg-white rounded border">
+                            <div class="font-semibold">500-999</div>
+                            <div class="text-blue-600">15%</div>
+                        </div>
+                        <div class="text-center p-2 bg-white rounded border">
+                            <div class="font-semibold">1K-5K</div>
+                            <div class="text-blue-600">20%</div>
+                        </div>
+                        <div class="text-center p-2 bg-white rounded border">
+                            <div class="font-semibold">5K-10K</div>
+                            <div class="text-blue-600">25%</div>
+                        </div>
+                        <div class="text-center p-2 bg-white rounded border">
+                            <div class="font-semibold">10K+</div>
+                            <div class="text-blue-600">30%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hardware Products -->
+                <div class="space-y-8">
+                    <!-- A-Series Sensors -->
+                    <div class="bg-white rounded-lg shadow-md p-6 sensor-group">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="fas fa-wave-square mr-2 text-blue-600"></i>IAI A-Series Acceleration Sensors
+                        </h3>
+                        <p class="text-gray-600 mb-4">Raw triaxial acceleration data with adjustable ranges and high precision measurement</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full table-auto">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Discount (%)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Line Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI200-A</div>
+                                            <div class="text-sm text-gray-500">±2g to ±8g adjustable</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$279</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai200a" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai200a" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai200a">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI300-A</div>
+                                            <div class="text-sm text-gray-500">±2g to ±16g adjustable</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$319</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai300a" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai300a" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai300a">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI400-A</div>
+                                            <div class="text-sm text-gray-500">±8g to ±64g adjustable</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$359</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai400a" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai400a" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai400a">$0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- V-Series Sensors -->
+                    <div class="bg-white rounded-lg shadow-md p-6 sensor-group">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="fas fa-chart-line mr-2 text-green-600"></i>IAI V-Series Velocity Sensors
+                        </h3>
+                        <p class="text-gray-600 mb-4">True real-time continuous velocity monitoring with auto-ranging capabilities</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full table-auto">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Discount (%)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Line Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI200-V</div>
+                                            <div class="text-sm text-gray-500">2g-8g auto-ranging</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$279</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai200v" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai200v" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai200v">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI300-V</div>
+                                            <div class="text-sm text-gray-500">2g-16g auto-ranging</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$319</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai300v" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai300v" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai300v">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI400-V</div>
+                                            <div class="text-sm text-gray-500">8g-64g auto-ranging</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$359</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai400v" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai400v" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai400v">$0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- L-Series Long Range Sensors -->
+                    <div class="bg-white rounded-lg shadow-md p-6 sensor-group">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="fas fa-broadcast-tower mr-2 text-purple-600"></i>IAI L-Series Long Range Sensors
+                        </h3>
+                        <p class="text-gray-600 mb-4">Extended range wireless sensors with 1km communication range capability</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full table-auto">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Discount (%)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Line Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI200-L</div>
+                                            <div class="text-sm text-gray-500">Long range acceleration/velocity</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$409</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai200l" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai200l" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai200l">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI300-L</div>
+                                            <div class="text-sm text-gray-500">Long range acceleration/velocity</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$449</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai300l" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai300l" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai300l">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI400-L</div>
+                                            <div class="text-sm text-gray-500">Long range acceleration/velocity</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$489</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai400l" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai400l" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai400l">$0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Special Sensors -->
+                    <div class="bg-white rounded-lg shadow-md p-6 sensor-group">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="fas fa-thermometer-half mr-2 text-red-600"></i>Specialized Sensors
+                        </h3>
+                        <p class="text-gray-600 mb-4">Temperature, wired, and optical sensors for specific applications</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full table-auto">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Discount (%)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Line Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI200-T</div>
+                                            <div class="text-sm text-gray-500">High temperature sensor</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$169</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai200t" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai200t" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai200t">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI200-C</div>
+                                            <div class="text-sm text-gray-500">Wired acceleration/velocity</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$159</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai200c" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai200c" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai200c">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">IAI300-C</div>
+                                            <div class="text-sm text-gray-500">Wired acceleration/velocity</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$399</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-iai300c" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-iai300c" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-iai300c">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">WOS200</div>
+                                            <div class="text-sm text-gray-500">Optical speed sensor</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$439</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-wos200" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-wos200" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-wos200">$0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Gateways & Accessories -->
+                    <div class="bg-white rounded-lg shadow-md p-6 sensor-group">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="fas fa-router mr-2 text-indigo-600"></i>Gateways & Accessories
+                        </h3>
+                        <p class="text-gray-600 mb-4">Edge-computing gateways and mounting accessories for complete system deployment</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full table-auto">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Discount (%)</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Line Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">Wireless Gateway</div>
+                                            <div class="text-sm text-gray-500">Edge computing gateway</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$849</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-gateway" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-gateway" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-gateway">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">Magnet Mount</div>
+                                            <div class="text-sm text-gray-500">ACE-MAG-02</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$90</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-magnet" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-magnet" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-magnet">$0</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-gray-900">Mounting Pad</div>
+                                            <div class="text-sm text-gray-500">ACE-PAD-01</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">$19</td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="qty-pad" class="w-20 px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <input type="number" id="disc-pad" class="discount-input px-3 py-1 border border-gray-300 rounded-md" 
+                                                   min="0" max="100" value="0" onchange="calculateTotals()">
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900" id="total-pad">$0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Cost Summary -->
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="fas fa-calculator mr-2"></i>Cost Summary
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span>Total Hardware (after discounts):</span>
+                                <span class="font-semibold" id="total-hardware">$0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Monthly Service (after discounts):</span>
+                                <span class="font-semibold" id="monthly-service">$0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Annual Service (after discounts):</span>
+                                <span class="font-semibold" id="annual-service">$0</span>
+                            </div>
+                            <hr class="border-gray-300">
+                            <div class="flex justify-between text-lg font-bold">
+                                <span>Year 1 Total:</span>
+                                <span class="text-blue-600" id="year1-total">$0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>5-Year Total:</span>
+                                <span class="font-semibold" id="year5-total">$0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>10-Year Total:</span>
+                                <span class="font-semibold" id="year10-total">$0</span>
+                            </div>
+                            <div class="flex justify-between text-sm text-gray-600">
+                                <span>Total Sensors:</span>
+                                <span id="total-sensors">0</span>
+                            </div>
+                        </div>
+
+                        <button onclick="exportToExcel()" class="w-full mt-6 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200">
+                            <i class="fas fa-file-excel mr-2"></i>Export to Excel
+                        </button>
+                    </div>
+
+                    <!-- 10-Year Cost Breakdown -->
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">
+                            <i class="fas fa-chart-bar mr-2"></i>10-Year Cost Breakdown
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full table-auto text-sm">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left font-medium text-gray-900">Year</th>
+                                        <th class="px-3 py-2 text-right font-medium text-gray-900">Hardware</th>
+                                        <th class="px-3 py-2 text-right font-medium text-gray-900">Service</th>
+                                        <th class="px-3 py-2 text-right font-medium text-gray-900">Annual</th>
+                                        <th class="px-3 py-2 text-right font-medium text-gray-900">Cumulative</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200" id="yearly-breakdown">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Specifications Tab -->
+            <div id="specifications-content" class="tab-content p-6">
+                <div class="space-y-8">
+                    <!-- A-Series Specifications -->
+                    <div class="bg-white rounded-lg shadow-md p-6 spec-card">
+                        <h3 class="text-2xl font-bold text-blue-600 mb-4">
+                            <i class="fas fa-wave-square mr-2"></i>IAI A-Series Acceleration Sensors
+                        </h3>
+                        <p class="text-gray-600 mb-6">Raw triaxial acceleration data acquisition with adjustable ranges and high precision measurement capabilities</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-blue-800 mb-2">IAI200-A</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> ±2g, ±4g, ±8g (adjustable)</li>
+                                    <li><strong>Sampling:</strong> 50Hz to 25.6kHz</li>
+                                    <li><strong>Resolution:</strong> 16 bits</li>
+                                    <li><strong>Noise:</strong> 0.7mg RMS</li>
+                                    <li><strong>Bandwidth:</strong> x,y: 0–3.2kHz, z: 0–1.8kHz</li>
+                                </ul>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-blue-800 mb-2">IAI300-A</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> ±2g, ±4g, ±8g, ±16g (adjustable)</li>
+                                    <li><strong>Sampling:</strong> 50Hz to 25.6kHz</li>
+                                    <li><strong>Resolution:</strong> 16 bits</li>
+                                    <li><strong>Noise:</strong> 0.7mg RMS</li>
+                                    <li><strong>Bandwidth:</strong> x,y: 0–3.7kHz, z: 0–3.2kHz</li>
+                                </ul>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-blue-800 mb-2">IAI400-A</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> ±8g, ±16g, ±32g, ±64g (adjustable)</li>
+                                    <li><strong>Sampling:</strong> 50Hz to 25.6kHz</li>
+                                    <li><strong>Resolution:</strong> 16 bits</li>
+                                    <li><strong>Noise:</strong> 1.9mg RMS</li>
+                                    <li><strong>Bandwidth:</strong> x,y: 0–7.2kHz, z: 0–6kHz</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800 mb-3">Common A-Series Specifications</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p><strong>Temperature Range:</strong> -40°C to +125°C</p>
+                                    <p><strong>Temperature Accuracy:</strong> ±0.3°C</p>
+                                    <p><strong>Battery:</strong> 14250, 1200mAh, replaceable</p>
+                                    <p><strong>Battery Life:</strong> Up to 5 years</p>
+                                    <p><strong>Wireless:</strong> 2.4GHz, 300m/900ft range</p>
+                                </div>
+                                <div>
+                                    <p><strong>Size:</strong> 34mm diameter × 31mm height</p>
+                                    <p><strong>Weight:</strong> 53g</p>
+                                    <p><strong>Mounting:</strong> Magnet, pad (M6), epoxy, stud</p>
+                                    <p><strong>Environmental:</strong> IP68, -55°C to +85°C operation</p>
+                                    <p><strong>Certifications:</strong> FCC, CE, IC, KC, RCM</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- V-Series Specifications -->
+                    <div class="bg-white rounded-lg shadow-md p-6 spec-card">
+                        <h3 class="text-2xl font-bold text-green-600 mb-4">
+                            <i class="fas fa-chart-line mr-2"></i>IAI V-Series Velocity Sensors
+                        </h3>
+                        <p class="text-gray-600 mb-6">True real-time continuous velocity monitoring with auto-ranging capabilities and optimized power consumption</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-green-800 mb-2">IAI200-V</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> 2g–8g auto-ranging</li>
+                                    <li><strong>Sampling:</strong> Low speed & 6.4kHz dynamic</li>
+                                    <li><strong>Resolution:</strong> 16 bits</li>
+                                    <li><strong>Noise:</strong> 0.7mg RMS</li>
+                                    <li><strong>Bandwidth:</strong> x,y: 0.1–3.2kHz, z: 0.1–1.8kHz</li>
+                                </ul>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-green-800 mb-2">IAI300-V</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> 2g–16g auto-ranging</li>
+                                    <li><strong>Sampling:</strong> Low speed & 6.4kHz dynamic</li>
+                                    <li><strong>Resolution:</strong> 16 bits</li>
+                                    <li><strong>Noise:</strong> 0.7mg RMS</li>
+                                    <li><strong>Bandwidth:</strong> x,y,z: 0.1–3.2kHz</li>
+                                </ul>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-green-800 mb-2">IAI400-V</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> 8g–64g auto-ranging</li>
+                                    <li><strong>Sampling:</strong> Low speed & 6.4kHz dynamic</li>
+                                    <li><strong>Resolution:</strong> 16 bits</li>
+                                    <li><strong>Noise:</strong> 1.9mg RMS</li>
+                                    <li><strong>Bandwidth:</strong> x,y,z: 0.1–3.2kHz</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800 mb-3">Common V-Series Specifications</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p><strong>Measurement:</strong> True real-time continuous</p>
+                                    <p><strong>Battery:</strong> 14250, 1200mAh, replaceable</p>
+                                    <p><strong>Battery Life:</strong> 4 years typical (8+ at 10s)</p>
+                                    <p><strong>Wireless:</strong> 2.4GHz, 300m/900ft range</p>
+                                    <p><strong>Temperature:</strong> -40°C to +125°C, ±0.3°C</p>
+                                </div>
+                                <div>
+                                    <p><strong>Size:</strong> 34mm diameter × 31mm/25mm height</p>
+                                    <p><strong>Weight:</strong> 53g/45g</p>
+                                    <p><strong>Mounting:</strong> Magnet, pad, stud, epoxy, screw</p>
+                                    <p><strong>Environmental:</strong> IP68, -55°C to +85°C</p>
+                                    <p><strong>Safety:</strong> Intrinsic safe Ex ia IIC T4 Ga</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- L-Series Specifications -->
+                    <div class="bg-white rounded-lg shadow-md p-6 spec-card">
+                        <h3 class="text-2xl font-bold text-purple-600 mb-4">
+                            <i class="fas fa-broadcast-tower mr-2"></i>IAI L-Series Long Range Sensors
+                        </h3>
+                        <p class="text-gray-600 mb-6">Extended range wireless sensors with up to 1km communication range for challenging environments</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-purple-800 mb-2">IAI200-LA/LV</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> ±2g, ±4g, ±8g (LA) / 2g–8g auto (LV)</li>
+                                    <li><strong>Wireless Range:</strong> Up to 1km (0.6 mile)</li>
+                                    <li><strong>Battery:</strong> ER18505, 4000mAh</li>
+                                    <li><strong>Size:</strong> 37mm × 71mm, 117g</li>
+                                    <li><strong>Power:</strong> Idle 2.5μA, TX <1.3mA</li>
+                                </ul>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-purple-800 mb-2">IAI300-LA/LV</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> ±2g to ±16g (LA) / 2g–16g auto (LV)</li>
+                                    <li><strong>Wireless Range:</strong> Up to 1km (0.6 mile)</li>
+                                    <li><strong>Battery:</strong> ER18505, 4000mAh</li>
+                                    <li><strong>Size:</strong> 37mm × 71mm, 117g</li>
+                                    <li><strong>Material:</strong> Aerospace aluminum 7075</li>
+                                </ul>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-purple-800 mb-2">IAI400-LA/LV</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> ±8g to ±64g (LA) / 8g–64g auto (LV)</li>
+                                    <li><strong>Wireless Range:</strong> Up to 1km (0.6 mile)</li>
+                                    <li><strong>Battery:</strong> ER18505, 4000mAh</li>
+                                    <li><strong>Size:</strong> 37mm × 71mm, 117g</li>
+                                    <li><strong>Mounting:</strong> Epoxy, stud, pad, magnet</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800 mb-3">Common L-Series Specifications</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p><strong>Communication:</strong> 2.4GHz, up to 1km range</p>
+                                    <p><strong>Temperature:</strong> -55°C to +125°C surface</p>
+                                    <p><strong>Resolution:</strong> 16 bits</p>
+                                    <p><strong>Sensitivity Variation:</strong> 0.01%/°C</p>
+                                    <p><strong>Environmental:</strong> IP68 (IP69K optional)</p>
+                                </div>
+                                <div>
+                                    <p><strong>Certifications:</strong> FCC, IC, CE/EU, KC, WPC, AU/NZ</p>
+                                    <p><strong>Operating Range:</strong> -55°C to +85°C</p>
+                                    <p><strong>Material:</strong> Aerospace aluminum 7075 + plastic</p>
+                                    <p><strong>Battery Life:</strong> Extended operation with 4000mAh</p>
+                                    <p><strong>Applications:</strong> Remote/challenging environments</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Specialized Sensors -->
+                    <div class="bg-white rounded-lg shadow-md p-6 spec-card">
+                        <h3 class="text-2xl font-bold text-red-600 mb-4">
+                            <i class="fas fa-thermometer-half mr-2"></i>Specialized Sensors
+                        </h3>
+                        <p class="text-gray-600 mb-6">Temperature sensors, wired options, and optical sensors for specific monitoring applications</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-red-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-red-800 mb-2">IAI200-T (Temperature)</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Range:</strong> -40°C to +105°C</li>
+                                    <li><strong>Accuracy:</strong> ±0.3°C</li>
+                                    <li><strong>Resolution:</strong> 0.01°C</li>
+                                    <li><strong>Measurement Interval:</strong> Every 15 seconds</li>
+                                    <li><strong>Battery:</strong> CR2450W, 10-year life</li>
+                                    <li><strong>Size:</strong> 39mm diameter × 14mm height, 30g</li>
+                                    <li><strong>Wireless:</strong> 2.4GHz, >100m/300ft</li>
+                                    <li><strong>Waterproof:</strong> IP68</li>
+                                </ul>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-orange-800 mb-2">IAI C-Series (Wired)</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Power Supply:</strong> External 9–36V DC</li>
+                                    <li><strong>Cable:</strong> 2.5m/8ft included</li>
+                                    <li><strong>Size:</strong> 30×18×13mm (compact)</li>
+                                    <li><strong>Weight:</strong> 56g</li>
+                                    <li><strong>Material:</strong> Stainless steel + plastic</li>
+                                    <li><strong>Wireless:</strong> 2.4GHz, >150m/500ft</li>
+                                    <li><strong>Environmental:</strong> IP67 (IP68/IP69K opt)</li>
+                                    <li><strong>Mounting:</strong> Epoxy, bracket</li>
+                                </ul>
+                            </div>
+                            <div class="bg-yellow-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-yellow-800 mb-2">WOS200 (Optical Speed)</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Function:</strong> Non-contact speed measurement</li>
+                                    <li><strong>Technology:</strong> Optical sensing</li>
+                                    <li><strong>Applications:</strong> Rotating machinery</li>
+                                    <li><strong>Installation:</strong> No mechanical contact required</li>
+                                    <li><strong>Output:</strong> Digital speed data</li>
+                                    <li><strong>Communication:</strong> Wireless 2.4GHz</li>
+                                    <li><strong>Environment:</strong> Industrial grade</li>
+                                    <li><strong>Certifications:</strong> Industrial standards</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gateways & Accessories -->
+                    <div class="bg-white rounded-lg shadow-md p-6 spec-card">
+                        <h3 class="text-2xl font-bold text-indigo-600 mb-4">
+                            <i class="fas fa-router mr-2"></i>Gateways & Mounting Accessories
+                        </h3>
+                        <p class="text-gray-600 mb-6">Edge-computing gateways and professional mounting solutions for complete system deployment</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-indigo-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-indigo-800 mb-2">GU300/GU300S Gateways</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>Processor:</strong> 1.5GHz quad-core ARM (64-bit)</li>
+                                    <li><strong>Memory:</strong> 2GB, 4GB, or 8GB options</li>
+                                    <li><strong>Storage:</strong> 32GB, 64GB, 128GB, 256GB</li>
+                                    <li><strong>Sensor Support:</strong> Up to 250 sensors</li>
+                                    <li><strong>Communication:</strong> 2.4GHz BLE, AES128 encryption</li>
+                                    <li><strong>Network:</strong> Gigabit Ethernet, Wi-Fi 802.11ac</li>
+                                    <li><strong>Protocols:</strong> MQTT, TCP/IP, Modbus, OPC UA</li>
+                                    <li><strong>Power:</strong> 9–18V DC, <15W consumption</li>
+                                    <li><strong>Operating:</strong> -30°C to +60°C, 10–90% RH</li>
+                                </ul>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-bold text-gray-800 mb-2">Mounting Accessories</h4>
+                                <ul class="text-sm space-y-1">
+                                    <li><strong>ACE-MAG-02 (Magnet):</strong> 29mm dia × 23mm, M6 thread, 77g</li>
+                                    <li><strong>Frequency Range:</strong> DC up to 5kHz</li>
+                                    <li><strong>ACE-PAD-01 (Pad + Stud):</strong> 28×24×13mm, 26g</li>
+                                    <li><strong>Frequency Range:</strong> DC up to 10kHz</li>
+                                    <li><strong>ACE-PAD-02 (Pad):</strong> 30×11mm, M8 thread, 58g</li>
+                                    <li><strong>ACE-STUD-01 (Stud):</strong> M6×6L / M8×10L, 5g</li>
+                                    <li><strong>ACE-MAG-01 (High Temp):</strong> Up to 185°C</li>
+                                    <li><strong>Material:</strong> Stainless steel construction</li>
+                                    <li><strong>Installation:</strong> Quick mount, industrial grade</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Product data
+        const products = {
+            'iai200a': { name: 'IAI200-A', price: 279 },
+            'iai300a': { name: 'IAI300-A', price: 319 },
+            'iai400a': { name: 'IAI400-A', price: 359 },
+            'iai200v': { name: 'IAI200-V', price: 279 },
+            'iai300v': { name: 'IAI300-V', price: 319 },
+            'iai400v': { name: 'IAI400-V', price: 359 },
+            'iai200l': { name: 'IAI200-L', price: 409 },
+            'iai300l': { name: 'IAI300-L', price: 449 },
+            'iai400l': { name: 'IAI400-L', price: 489 },
+            'iai200t': { name: 'IAI200-T', price: 169 },
+            'iai200c': { name: 'IAI200-C', price: 159 },
+            'iai300c': { name: 'IAI300-C', price: 399 },
+            'wos200': { name: 'WOS200', price: 439 },
+            'gateway': { name: 'Wireless Gateway', price: 849 },
+            'magnet': { name: 'Magnet Mount', price: 90 },
+            'pad': { name: 'Mounting Pad', price: 19 }
+        };
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active-tab', 'border-blue-500', 'text-blue-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-content').classList.add('active');
+            
+            // Add active class to selected tab button
+            const activeButton = document.getElementById('tab-' + tabName);
+            activeButton.classList.add('active-tab', 'border-blue-500', 'text-blue-600');
+            activeButton.classList.remove('border-transparent', 'text-gray-500');
+        }
+
+        function calculateTotals() {
+            let totalHardware = 0;
+            let totalSensors = 0;
+            const overallHardwareDiscount = parseFloat(document.getElementById('overall-hardware-discount').value) || 0;
+            const overallSoftwareDiscount = parseFloat(document.getElementById('overall-software-discount').value) || 0;
+
+            // Calculate each product line
+            Object.keys(products).forEach(productId => {
+                const qty = parseInt(document.getElementById('qty-' + productId).value) || 0;
+                const discount = parseFloat(document.getElementById('disc-' + productId).value) || 0;
+                const basePrice = products[productId].price;
+                
+                // Apply individual discount first, then overall hardware discount
+                const individualDiscountedPrice = basePrice * (1 - discount / 100);
+                const finalPrice = individualDiscountedPrice * (1 - overallHardwareDiscount / 100);
+                const lineTotal = qty * finalPrice;
+                
+                totalHardware += lineTotal;
+                
+                // Count sensors (exclude gateways and accessories)
+                if (!['gateway', 'magnet', 'pad'].includes(productId)) {
+                    totalSensors += qty;
+                }
+                
+                // Update line total display
+                document.getElementById('total-' + productId).textContent = '$' + lineTotal.toFixed(0);
+            });
+
+            // Service calculations (per sensor)
+            const monthlyServicePerSensor = 2.99;
+            const annualServicePerSensor = monthlyServicePerSensor * 12;
+            
+            // Apply software discount to service fees
+            const discountedMonthlyService = (totalSensors * monthlyServicePerSensor) * (1 - overallSoftwareDiscount / 100);
+            const discountedAnnualService = (totalSensors * annualServicePerSensor) * (1 - overallSoftwareDiscount / 100);
+
+            // Update summary
+            document.getElementById('total-hardware').textContent = '$' + totalHardware.toFixed(0);
+            document.getElementById('monthly-service').textContent = '$' + discountedMonthlyService.toFixed(0);
+            document.getElementById('annual-service').textContent = '$' + discountedAnnualService.toFixed(0);
+            document.getElementById('total-sensors').textContent = totalSensors;
+
+            // TCO calculations
+            const year1Total = totalHardware + discountedAnnualService;
+            const year5Total = totalHardware + (discountedAnnualService * 5);
+            const year10Total = totalHardware + (discountedAnnualService * 10);
+
+            document.getElementById('year1-total').textContent = '$' + year1Total.toFixed(0);
+            document.getElementById('year5-total').textContent = '$' + year5Total.toFixed(0);
+            document.getElementById('year10-total').textContent = '$' + year10Total.toFixed(0);
+
+            // Generate 10-year breakdown table
+            generateYearlyBreakdown(totalHardware, discountedAnnualService);
+        }
+
+        function generateYearlyBreakdown(hardwareCost, annualServiceCost) {
+            const tbody = document.getElementById('yearly-breakdown');
+            tbody.innerHTML = '';
+            
+            let cumulativeTotal = 0;
+            
+            for (let year = 1; year <= 10; year++) {
+                const row = tbody.insertRow();
+                const hardwareThisYear = year === 1 ? hardwareCost : 0;
+                const annualTotal = hardwareThisYear + annualServiceCost;
+                cumulativeTotal += annualTotal;
+                
+                row.innerHTML = `
+                    <td class="px-3 py-2 text-left">${year}</td>
+                    <td class="px-3 py-2 text-right">${year === 1 ? '$' + hardwareThisYear.toFixed(0) : '$0'}</td>
+                    <td class="px-3 py-2 text-right">$${annualServiceCost.toFixed(0)}</td>
+                    <td class="px-3 py-2 text-right font-semibold">$${annualTotal.toFixed(0)}</td>
+                    <td class="px-3 py-2 text-right font-bold text-blue-600">$${cumulativeTotal.toFixed(0)}</td>
+                `;
+            }
+        }
+
+        function exportToExcel() {
+            const wb = XLSX.utils.book_new();
+            
+            // Create quote summary data
+            const summaryData = [
+                ['IAI IndustrAI Sensor Quote'],
+                ['Generated on: ' + new Date().toLocaleDateString()],
+                [''],
+                ['PRODUCT DETAILS'],
+                ['Product', 'Quantity', 'Unit Price', 'Individual Discount', 'Line Total']
+            ];
+            
+            // Add product lines
+            Object.keys(products).forEach(productId => {
+                const qty = parseInt(document.getElementById('qty-' + productId).value) || 0;
+                if (qty > 0) {
+                    const discount = parseFloat(document.getElementById('disc-' + productId).value) || 0;
+                    const lineTotal = parseFloat(document.getElementById('total-' + productId).textContent.replace('$', ''));
+                    
+                    summaryData.push([
+                        products[productId].name,
+                        qty,
+                        '$' + products[productId].price,
+                        discount + '%',
+                        '$' + lineTotal
+                    ]);
+                }
+            });
+            
+            // Add discounts and totals
+            const overallHardwareDiscount = document.getElementById('overall-hardware-discount').value;
+            const overallSoftwareDiscount = document.getElementById('overall-software-discount').value;
+            
+            summaryData.push(['']);
+            summaryData.push(['DISCOUNTS & TOTALS']);
+            summaryData.push(['Overall Hardware Discount', overallHardwareDiscount + '%']);
+            summaryData.push(['Overall Software Discount', overallSoftwareDiscount + '%']);
+            summaryData.push(['']);
+            summaryData.push(['Total Hardware Cost', document.getElementById('total-hardware').textContent]);
+            summaryData.push(['Monthly Service Cost', document.getElementById('monthly-service').textContent]);
+            summaryData.push(['Annual Service Cost', document.getElementById('annual-service').textContent]);
+            summaryData.push(['Year 1 Total', document.getElementById('year1-total').textContent]);
+            summaryData.push(['5-Year Total', document.getElementById('year5-total').textContent]);
+            summaryData.push(['10-Year Total', document.getElementById('year10-total').textContent]);
+            summaryData.push(['Total Sensors', document.getElementById('total-sensors').textContent]);
+            
+            // Create 10-year breakdown data
+            const breakdownData = [
+                ['10-YEAR COST BREAKDOWN'],
+                [''],
+                ['Year', 'Hardware Cost', 'Service Cost', 'Annual Total', 'Cumulative Total']
+            ];
+            
+            const tbody = document.getElementById('yearly-breakdown');
+            Array.from(tbody.rows).forEach(row => {
+                const cells = Array.from(row.cells).map(cell => cell.textContent.trim());
+                breakdownData.push(cells);
+            });
+            
+            // Create worksheets
+            const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+            const breakdownWs = XLSX.utils.aoa_to_sheet(breakdownData);
+            
+            // Add worksheets to workbook
+            XLSX.utils.book_append_sheet(wb, summaryWs, 'Quote Summary');
+            XLSX.utils.book_append_sheet(wb, breakdownWs, '10-Year Breakdown');
+            
+            // Generate filename with timestamp
+            const filename = 'IAI_Sensor_Quote_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+            
+            // Save file
+            XLSX.writeFile(wb, filename);
+        }
+
+        // Add CSS for active tab
+        const style = document.createElement('style');
+        style.textContent = `
+            .active-tab {
+                border-color: #3B82F6 !important;
+                color: #2563EB !important;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize calculations
+        calculateTotals();
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"975e66a488a52193","serverTiming":{"name":{"cfExtPri":true,"cfEdge":true,"cfOrigin":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}},"version":"2025.8.0","token":"4edd5f8ec12a48cfa682ab8261b80a79"}' crossorigin="anonymous"></script>
+</body>
+</html>
+    <script id="html_badge_script1">
+        window.__genspark_remove_badge_link = "https://www.genspark.ai/api/html_badge/" +
+            "remove_badge?token=To%2FBnjzloZ3UfQdcSaYfDpMDvPo%2B0rATHB%2FhkNkvgw%2BKAagxWhidoGZkkGqvP3uxyy8qYoXpB%2B%2BfPsRY8mPJjA%2FLbM7Jhfegn5mv8YJqaMK4WgOAXGmEpHwCIhBN2Q9OP0CTyu3XAcEPv3AWLo33HKVa1C0c8zH7gYyw1E24ZQhsndFKNjTSAKM9jHWKCeee7Pp509xIzHoIg5DxbvjHgGK8fdTuuElm07jOTA0Uzd3l%2B4XuccJVxB8FysEYnAsBdP8i%2FuHqIjae8K5oCmGpuzztO%2FgoQg3rFa%2Bz1jVxbJS4Uqsi9wp7ySpuDymSRrujYV8nKYTHEPouZ1fynhitZDIldGYVC4h8nVzaJ7ch9FK9FKNN6aqRZ7ICvAcPGEFlhAB6hUHKD9TVEI8g%2BA%2BMXcQmGLGA5vIKjEw0h06l4yldMd%2BJBQ4COSbg6BEtAi0znwQrWjg%2BPd8IEnyyIREB0TVIrST2CoskUS0kOw3LvKX0ozKoTaX62QGqxsb%2BtbGAHnlyMAkofjmPo%2BLRg3d9z990V%2BD2fXmtE%2FrA8QmD%2FEc%3D";
+        window.__genspark_locale = "en-US";
+        window.__genspark_token = "To/BnjzloZ3UfQdcSaYfDpMDvPo+0rATHB/hkNkvgw+KAagxWhidoGZkkGqvP3uxyy8qYoXpB++fPsRY8mPJjA/LbM7Jhfegn5mv8YJqaMK4WgOAXGmEpHwCIhBN2Q9OP0CTyu3XAcEPv3AWLo33HKVa1C0c8zH7gYyw1E24ZQhsndFKNjTSAKM9jHWKCeee7Pp509xIzHoIg5DxbvjHgGK8fdTuuElm07jOTA0Uzd3l+4XuccJVxB8FysEYnAsBdP8i/uHqIjae8K5oCmGpuzztO/goQg3rFa+z1jVxbJS4Uqsi9wp7ySpuDymSRrujYV8nKYTHEPouZ1fynhitZDIldGYVC4h8nVzaJ7ch9FK9FKNN6aqRZ7ICvAcPGEFlhAB6hUHKD9TVEI8g+A+MXcQmGLGA5vIKjEw0h06l4yldMd+JBQ4COSbg6BEtAi0znwQrWjg+Pd8IEnyyIREB0TVIrST2CoskUS0kOw3LvKX0ozKoTaX62QGqxsb+tbGAHnlyMAkofjmPo+LRg3d9z990V+D2fXmtE/rA8QmD/Ec=";
+    </script>
+    
+    <script id="html_notice_dialog_script" src="https://www.genspark.ai/notice_dialog.js"></script>
+    
